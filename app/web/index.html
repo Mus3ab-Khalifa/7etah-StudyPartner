@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file:; img-src data: file:; connect-src 'none'">
+<title>7etah</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell">
+  <header id="bar">
+    <svg class="steps" viewBox="0 0 48 40" aria-hidden="true"><path d="M2 30H15V40H2Z"/><path d="M17.500 21H30.500V40H17.500Z"/><path d="M33 12H46V40H33Z"/><circle class="ball" cx="39.500" cy="6" r="5"/></svg>
+    <b class="name">7etah</b>
+    <nav role="tablist" aria-label="Mode">
+      <button role="tab" id="tab-solve" aria-selected="true" aria-controls="solve">Solve</button>
+      <button role="tab" id="tab-practice" aria-selected="false" aria-controls="practice">Practice</button>
+    </nav>
+    <span class="grow"></span>
+    <button class="ico" id="b-new" title="New question (Ctrl+N)" aria-label="New question"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+    <button class="ico" id="b-set" title="Settings" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg></button>
+    <button class="ico" id="b-hide" title="Hide (Esc)" aria-label="Hide window"><svg viewBox="0 0 20 20"><path d="M5 10h10"/></svg></button>
+  </header>
+
+  <main id="solve" role="tabpanel" aria-labelledby="tab-solve">
+    <div id="thread" tabindex="-1"></div>
+    <div id="composer">
+      <div id="about" hidden role="radiogroup" aria-label="What is this about?">
+        <button role="radio" data-m="new" aria-checked="false">New question</button>
+        <button role="radio" data-m="follow" aria-checked="false">Ask about this solution</button>
+      </div>
+      <div class="box">
+        <div id="shot" hidden><div class="ph"><img alt="Your snip"><button class="ico" title="Remove picture" aria-label="Remove picture"><svg viewBox="0 0 20 20"><path d="M6 6l8 8M14 6l-8 8"/></svg></button></div><p id="tip"></p></div>
+        <textarea id="ask" rows="2" dir="auto" placeholder="Type or paste a question" aria-label="Your question"></textarea>
+        <div class="tools">
+          <button class="soft" id="b-snip" title="Drag a box around a question anywhere on the screen"><svg viewBox="0 0 20 20"><path d="M3 7V4.500A1.500 1.500 0 014.500 3H7M13 3h2.500A1.500 1.500 0 0117 4.500V7M17 13v2.500a1.500 1.500 0 01-1.500 1.500H13M7 17H4.500A1.500 1.500 0 013 15.500V13M7 10h6M10 7v6"/></svg>Snip from screen</button>
+          <span class="grow"></span>
+          <button id="b-go" class="go">Solve</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main id="practice" role="tabpanel" aria-labelledby="tab-practice" hidden></main>
+
+  <aside id="settings" hidden aria-label="Settings"></aside>
+  <div id="viewer" hidden role="dialog" aria-label="Source page"></div>
+</div>
+<script src="katex/katex.min.js"></script>
+<script src="bridge.js"></script>
+<script src="art.js"></script>
+<script src="render.js"></script>
+<script src="pictures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

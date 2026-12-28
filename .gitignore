@@ -1,0 +1,8 @@
+# Stays on your PC: the AI model and its engine (too big for GitHub),
+# your question library and your own results and settings.
+/models/
+/engine/
+/data/
+*.gguf
+*.sqlite
+__pycache__/
