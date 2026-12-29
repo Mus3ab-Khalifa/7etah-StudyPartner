@@ -1,0 +1,12 @@
+{
+ "Qwen3.5-4B-Q4_K_M.gguf": {
+  "size": 2740937888,
+  "pieces": 29,
+  "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+ },
+ "mmproj-Qwen3.5-4B-Q8_0.gguf": {
+  "size": 363749056,
+  "pieces": 4,
+  "sha256": "fda11025d1854b17304a198b833fab514d781df93fc03e4491efbe90a7f9985d"
+ }
+}
