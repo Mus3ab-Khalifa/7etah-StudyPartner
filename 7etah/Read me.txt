@@ -1,0 +1,67 @@
+7ETAH: an offline study helper for Grade 11 STEM
+
+START
+  1. Unpack the whole zip file first. 7etah does not work from inside it.
+  2. Double-click 7etah.exe. At the first start it puts its AI together. That can take a few minutes and
+     happens only once. A small round button then stays at the edge of the screen.
+  If Windows says "Windows protected your PC": 7etah has no paid signature, so Windows does not know it.
+  If you got it from its own GitHub page, click "More info" and then "Run anyway".
+  Some Windows 11 PCs have "Smart App Control" turned on. It can block programs without a paid signature and
+  allows no exception for a single program, so 7etah may not start there.
+
+YOUR PC
+  - Windows 10 or 11 (64-bit), about 4 GB of free memory and 4 GB on the disk (7 GB at the first start). No graphics card is needed.
+  - Do not put the folder into "Program Files": 7etah saves your settings and results in its own folder.
+  - If 7etah says that WebView2 is missing, install Microsoft Edge.
+  - 7etah recognises a snipped exam question only if English is one of the languages of Windows.
+    Without it, the AI works the question out.
+
+KEYS
+  Ctrl + Alt + Space   show or hide the window, over any program
+  Ctrl + Alt + Q       snip a question from the screen
+  If another program already uses these keys, 7etah takes Ctrl + Shift instead.
+
+ASK
+  Type, paste or snip a question and press Solve (or Enter).
+  - If the question is in one of the 37 past finals, its answer and the steps appear at once.
+    That also works for a snip with a figure: 7etah recognises the printed page.
+  - If it is new, the AI on this PC works it out step by step. That takes about 1 to 2 minutes, longer on a
+    slow PC. The first time takes longer, because the AI prepares itself once.
+  - Snip the whole question together with its figure. The AI looks at the picture itself; there is nothing
+    to write down. It first says what it sees ("In the picture"). If that is wrong, press "Correct what it saw".
+  - Where a drawing helps, one appears above the steps: exact ones made from the numbers in the question
+    (forces, graphs, circuits, Punnett squares ...) or a small picture of the idea.
+  - "Explain" next to a step explains only that step. "Ask about this solution" takes any other question,
+    also "What if the distance were halved?".
+  - For a typed question with a figure, snip it instead, or add a line with what the figure shows,
+    for example: Figure: 6 ohm and 3 ohm in parallel, that pair in series with 4 ohm
+  - If a question leans on the one before it ("this person", "part (a)") or gives no values, the window asks
+    for them instead of making them up. Add them after "From before:",
+    for example: From before: 700 of 1,000 people read Newsweek, 400 read both
+
+PRACTICE
+  The Practice tab asks you questions from the past finals and marks them.
+
+PAST FINALS
+  data\solved exams holds 37 finals of the STEM schools in Egypt, from 2014-15 to 2024-25, with worked answers.
+  The answer sheets are not confirmed by the schools, and some have mistakes. The mistakes that were found are
+  corrected in the answers that 7etah shows, not in the sheets.
+
+GOOD TO KNOW
+  - No internet is needed, and 7etah itself never goes online. Its window is drawn by a part of Windows
+    (Microsoft Edge WebView2). In rare cases that part contacts Microsoft by itself, for example with an error
+    report after the window stopped responding. With the Wi-Fi off, 7etah works the same.
+  - Figures that are not from the past finals are hard for the AI. In a test with 25 of them it got only
+    10 right, so check every such answer.
+  - AI answers can be wrong, most of all when small details of a figure decide (arrows, crowded circuits,
+    exact values on a graph) or when the choices A to D are drawings themselves. The window says when an answer
+    comes from a key, when the AI was not sure, and when the choices are drawings.
+  - After 10 quiet minutes the AI leaves the memory by itself. To close the program: right-click the round button.
+
+FOLDERS
+  7etah.exe, _internal, engine, models and data belong together: keep them in one folder.
+  Your settings and practice results are in data. They stay on your PC.
+  To remove 7etah: turn off "Start with Windows" in its settings if you turned it on, close it, delete this folder.
+
+LICENCES
+  The folder licences says who made the parts of 7etah and under which licences they may be shared.
