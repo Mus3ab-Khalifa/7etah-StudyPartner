@@ -1,0 +1,32 @@
+7ETAH IS MADE WITH THESE PARTS
+
+models: Qwen3.5-4B
+  Made by the Qwen team of Alibaba Cloud. Apache License 2.0 (Apache-2.0.txt).
+  https://huggingface.co/Qwen/Qwen3.5-4B
+  Made smaller by Unsloth: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF
+  Changed for 7etah: its files are cut into pieces that 7etah puts together at the first start, and the file with
+  its eyes (mmproj) stores its numbers in 8 bits instead of 16.
+
+engine: llama.cpp, build b13705
+  MIT License (MIT.txt). https://github.com/ggml-org/llama.cpp
+  It contains cpp-httplib by yhirose and JSON for Modern C++ by Niels Lohmann, both MIT License.
+  libomp.dll belongs to LLVM (LLVM-OpenMP.txt).
+
+_internal: Qt and PySide6, version 6.12.1
+  GNU Lesser General Public License, version 3 (LGPL-3.0.txt and GPL-3.0.txt).
+  The Qt files are separate files in _internal, so you can exchange them for your own build of Qt.
+  Source code: https://code.qt.io and https://download.qt.io/official_releases/
+  Qt contains parts by others: https://doc.qt.io/qt-6/licenses-used-in-qt.html
+
+_internal: other parts
+  Python 3.13          Python.txt                    https://www.python.org
+  PyWinRT              MIT.txt                       https://github.com/pywinrt/pywinrt
+  pypdfium2, PDFium    the folder pdfium             https://github.com/pypdfium2-team/pypdfium2
+  KaTeX                _internal\web\katex\LICENSE   https://github.com/KaTeX/KaTeX
+  PyInstaller          its licence allows sharing the programs made with it   https://pyinstaller.org
+
+engine and _internal: Microsoft Visual C++ runtime
+  msvcp140.dll, vcruntime140.dll and vcruntime140_1.dll, which Microsoft lets programs bring along.
+
+data\solved exams
+  The finals were written by the STEM schools in Egypt. They are here for studying.
