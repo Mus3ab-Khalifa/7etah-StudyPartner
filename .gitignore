@@ -1,8 +1,13 @@
-# Stays on your PC: the AI model and its engine (too big for GitHub),
-# your question library and your own results and settings.
+# Stays on your PC: your own copies of the AI and the engine, your question library and your own results and settings.
 /models/
 /engine/
 /data/
 *.gguf
 *.sqlite
 __pycache__/
+*.new
+
+# The ready program in 7etah/ is shared, but not what it saves while somebody uses it.
+/7etah/data/*
+!/7etah/data/kb.sqlite
+!/7etah/data/solved exams/

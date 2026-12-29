@@ -12,16 +12,16 @@ An offline study helper for Grade 11 STEM on Windows. Type, paste or snip a ques
 
 For Windows 10 and 11 (64-bit). You need no Python and no other downloads.
 
-1. Download both files from [Releases](../../releases): `7etah-part-1-of-2.zip` and `7etah-part-2-of-2.zip` (3.3 GB together).
-2. Right-click the first file and choose **Extract All**. Windows suggests a folder that ends with `\7etah-part-1-of-2`. Delete that last part, then click **Extract**.
-3. Do the same with the second file. Now everything is together in one folder named `7etah`. You can delete the two zip files.
-4. Double-click `7etah.exe` in that folder.
+1. On this page, click the green button **Code**, then **Download ZIP** (3.2 GB). Everything is in it, the AI too. If the download breaks off, start it again.
+2. Right-click the zip file, choose **Extract All** and click **Extract**. Then you can delete the zip file.
+3. Open the new folder, and in it the folder `7etah`. Double-click `7etah.exe`.
+4. At the first start, 7etah puts its AI together. That can take a few minutes and happens only once.
 
 Windows may say "Windows protected your PC", because 7etah has no paid signature. If you downloaded it from this page, click **More info** and then **Run anyway**.
 
 Some Windows 11 PCs have **Smart App Control** turned on. It can block programs without a paid signature and allows [no exception for a single program](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions), so 7etah may not start there.
 
-It needs about 4 GB of free memory, and 7 GB of free disk space while you unpack it (4 GB afterwards). Do not put it into "Program Files". If English is not one of the languages of Windows, 7etah does not recognise snips of the past finals, and the AI works them out instead.
+It needs about 4 GB of free memory, and 10 GB of free disk space while you set it up (4 GB afterwards, without the zip file). Do not put it into "Program Files". If English is not one of the languages of Windows, 7etah does not recognise snips of the past finals, and the AI works them out instead.
 
 **Inside:** 37 finals of the STEM schools in Egypt from 2014-15 to 2024-25, with worked answers (1,416 questions). The answer sheets are not confirmed by the schools, and some have mistakes. The mistakes that were found are corrected in the answers that 7etah shows, not in the sheets.
 
@@ -50,32 +50,28 @@ The AI can be wrong. Check its answers, most of all when a figure decides.
 - While the AI works it takes 3.5 to 4 GB of memory. After 10 quiet minutes it leaves the memory.
 - The window is drawn by Microsoft Edge WebView2, a part of Windows. In tests, that part contacted Microsoft twice by itself: once to look up the Windows account, and once with an error report after the window had stopped responding. If you want to rule that out, turn the Wi-Fi off. 7etah works the same.
 
-## What is not in this repository
+## Where the parts come from
 
-- **The AI model.** It is [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), made by the Qwen team of Alibaba Cloud. 7etah only uses it: it was not trained here.
-- **The engine** that runs the model, [llama.cpp](https://github.com/ggml-org/llama.cpp).
-- **The past finals.** Like the model and the engine, they are in the version that is ready to run.
-- **Test banks and textbooks.** They belong to their publishers, so they are not in any download here. You can add questions of your own, see below.
+- **The AI model** is [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), made by the Qwen team of Alibaba Cloud. 7etah only uses it: it was not trained here. GitHub takes no file over 100 MB, so it lies in pieces in `7etah/models/pieces`.
+- **The engine** that runs the model is [llama.cpp](https://github.com/ggml-org/llama.cpp).
+- **Test banks and textbooks.** They belong to their publishers, so they are not in here. You can add questions of your own, see below.
 
 ## Run it from the source code
 
-This is only for people who want to change 7etah. You need Windows 10 or 11 (64-bit) with English among its languages, [Python 3.13](https://www.python.org/downloads/windows/) (64-bit), 4 GB of free disk space and 4 GB of free memory. The window is drawn by Microsoft Edge WebView2, which comes with Microsoft Edge.
+This is only for people who want to change 7etah. You need Windows 10 or 11 (64-bit) with English among its languages, [Python 3.13](https://www.python.org/downloads/windows/) (64-bit), 8 GB of free disk space and 4 GB of free memory. The window is drawn by Microsoft Edge WebView2, which comes with Microsoft Edge.
 
-1. Download this repository with **Code > Download ZIP**, unpack it and open a terminal in its folder.
+1. Download and unpack this repository as above, start `7etah\7etah.exe` once so that it puts its AI together, and close it again (right-click the round button, **Quit**). Then open a terminal in the folder that holds this README.
 2. Install the Python packages:
    ```
    python -m pip install -r requirements.txt
    ```
-3. Download the engine, [llama-b13705-bin-win-cpu-x64.zip](https://github.com/ggml-org/llama.cpp/releases/download/b13705/llama-b13705-bin-win-cpu-x64.zip) (28 MB), and unpack it into a new folder named `engine`, so that there is a file `engine\llama-server.exe`.
-4. Download these two files into a new folder named `models`:
-   - [Qwen3.5-4B-Q4_K_M.gguf](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf) (2.7 GB), the AI
-   - [mmproj-Qwen3.5-4B-Q8_0.gguf](https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/main/mmproj-Qwen3.5-4B-Q8_0.gguf) (0.4 GB), its eyes
-5. Make a question library. This one gets five example questions:
+3. Copy the folders `7etah\engine` and `7etah\models` next to the folder `app`.
+4. Make a question library. This one gets five example questions:
    ```
    python make_library.py example.csv
    ```
-   Without `example.csv` the library stays empty, and the AI works out every question. To have the past finals instead, skip this step and copy the folder `data` out of `7etah-part-1-of-2.zip`.
-6. Start it:
+   Without `example.csv` the library stays empty, and the AI works out every question. To have the past finals instead, skip this step and copy the file `7etah\data\kb.sqlite` and the folder `7etah\data\solved exams` into a new folder named `data`.
+5. Start it:
    ```
    python app\main.py
    ```
@@ -110,6 +106,7 @@ The folder `data` holds your library, your results and your settings. `.gitignor
 | `app/network.py`, `counting.py`, `chance.py`, `scaling.py` and others | exact calculations, one file for each kind |
 | `app/web/` | what the window shows: HTML, CSS and JavaScript |
 | `make_library.py` | makes the question library |
+| `7etah/` | the program, ready to run, with the AI and the past finals |
 
 ## Made with
 

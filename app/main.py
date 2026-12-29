@@ -14,11 +14,11 @@ os.environ["QT_WEBVIEW_PLUGIN"] = "webview2"
 os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = ('--host-resolver-rules="MAP * ~NOTFOUND" --disable-background-networking --disable-component-update --disable-sync --no-pings --no-first-run '
     '--disable-features=msSmartScreenProtection,msEdgeUpdate,OptimizationHints,CalculateNativeWinOcclusion --renderer-process-limit=1 --disk-cache-size=1048576')
 
-from PySide6.QtCore import (QAbstractNativeEventFilter, QBuffer, QByteArray, QEvent, QIODevice, QObject, QPoint, QPointF, QRect, QRectF, QSettings, QTimer, Qt, QUrl, Signal, Slot)
+from PySide6.QtCore import (QAbstractNativeEventFilter, QBuffer, QByteArray, QEvent, QIODevice, QObject, QPoint, QPointF, QRect, QRectF, QSettings, QStorageInfo, QTimer, Qt, QUrl, Signal, Slot)
 from PySide6.QtGui import (QColor, QGuiApplication, QIcon, QImage, QPainter, QPainterPath, QPen, QPixmap)
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWebView import QtWebView, QWebView, QWebViewSettings
-from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QProgressDialog, QSystemTrayIcon, QVBoxLayout, QWidget
 
 import eyes
 import ocr
@@ -67,27 +67,63 @@ def qkey(question): return hashlib.md5(re.sub(r"\W+", "", question.lower()).enco
 
 
 # ------------------------------------------------------------------- the hidden engine
-SERVER, WHOLE, EYES = r"engine\llama-server.exe", r"models\Qwen3.5-4B-Q4_K_M.gguf", r"models\mmproj-Qwen3.5-4B-Q8_0.gguf"
-HALVES = [WHOLE.replace(".gguf", f"-0000{n}-of-00002.gguf") for n in (1, 2)]      # the same AI cut in two: a file on GitHub has to stay under 2 GB. The engine gets the first half and finds the second one next to it
+SERVER, BRAIN, EYES = r"engine\llama-server.exe", r"models\Qwen3.5-4B-Q4_K_M.gguf", r"models\mmproj-Qwen3.5-4B-Q8_0.gguf"
+PIECES = os.path.join(ROOT, "models", "pieces")                 # GitHub takes no file over 100 MB, so a downloaded copy brings the AI in pieces
 
 
-def missing(see=True):
-    """-> the file with the AI, and which of the files it needs are not there"""
-    there = lambda f: os.path.exists(os.path.join(ROOT, f)); ai = HALVES if not there(WHOLE) and any(map(there, HALVES)) else [WHOLE]
-    return ai[0], [f for f in [SERVER, *ai] + [EYES] * see if not there(f)]
+def in_pieces():
+    """-> the files of the AI that still have to be put together: {name: {size, pieces, sha256}}"""
+    try: plan = json.load(open(os.path.join(PIECES, "pieces.json"), encoding="utf-8"))
+    except (OSError, ValueError): return {}
+    return {n: p for n, p in plan.items() if not os.path.exists(os.path.join(ROOT, "models", n))}
+
+
+def put_together(plan):
+    """Only at the first start. A file gets its name when it is complete and its checksum is right; the pieces go when everything is there. -> what went wrong, or nothing"""
+    size, done = sum(p["size"] for p in plan.values()), 0; part = lambda n, i: os.path.join(PIECES, f"{n}.{i:03}")
+    gone = [part(n, i) for n, p in plan.items() for i in range(1, p["pieces"] + 1) if not os.path.exists(part(n, i))]
+    if gone: return f"Pieces of the AI are missing: {len(gone)} of {sum(p['pieces'] for p in plan.values())}. The first one is\n\n{gone[0]}\n\nDownload {APP} again and unpack all of it."
+    if QStorageInfo(ROOT).bytesAvailable() < size + 2 ** 28: return f"The AI needs {(size + 2 ** 28) / 1e9:.1f} GB of free space on this disk for a moment. Make some room, then start {APP} again."
+    box = QProgressDialog(f"{APP} is putting its AI together.\nThis happens only once and can take a few minutes.", "Not now", 0, size >> 20); box.setWindowTitle(APP); box.setWindowModality(Qt.WindowModality.ApplicationModal); box.setMinimumDuration(0); box.setMinimumWidth(380); box.setAutoReset(False); box.setValue(0)
+    new = ""
+    try:
+        for n, p in plan.items():
+            h, new = hashlib.sha256(), os.path.join(ROOT, "models", n + ".new")
+            with open(new, "wb") as o:
+                for i in range(1, p["pieces"] + 1):
+                    with open(part(n, i), "rb") as f:
+                        while d := f.read(1 << 22):
+                            o.write(d); h.update(d); done += len(d); box.setValue(done >> 20)
+                            if box.wasCanceled(): raise InterruptedError
+            if h.hexdigest() != p["sha256"]: return f"A piece of the AI is damaged. Download {APP} again and unpack all of it."
+            os.replace(new, new[:-4])
+    except InterruptedError: return f"The AI is not ready yet. {APP} asks again at the next start."
+    except OSError as e: return f"The AI could not be put together: {e}"
+    finally:
+        box.close()
+        if os.path.exists(new):
+            try: os.remove(new)
+            except OSError: pass
+    if not os.path.exists(os.path.join(ROOT, os.pardir, ".git")):          # in a folder that belongs to Git they are still needed
+        try:
+            for n, p in json.load(open(os.path.join(PIECES, "pieces.json"), encoding="utf-8")).items(): [os.remove(part(n, i)) for i in range(1, p["pieces"] + 1) if os.path.exists(part(n, i))]
+            os.remove(os.path.join(PIECES, "pieces.json")); os.rmdir(PIECES)
+        except OSError: pass
+    return ""
 
 
 class AI(Engine):
     def start(self, wait=180, see=False):
-        first, gone = missing(see)
-        if gone: raise RuntimeError(f"The AI cannot start, this file is missing: {os.path.join(ROOT, gone[0])}" + (". It is in the second zip file: unpack both zip files into the same folder, then ask again." if gone[0] == HALVES[1] else ""))
-        self.args[1] = os.path.join(ROOT, first); super().start(wait, see)
+        gone = [f for f in [SERVER, BRAIN] + [EYES] * see if not os.path.exists(os.path.join(ROOT, f))]
+        if gone and os.path.basename(gone[0]) in in_pieces(): raise RuntimeError(f"The AI is still in pieces. Close {APP} (right-click its round button) and start it again, then it puts them together.")
+        if gone: raise RuntimeError(f"The AI cannot start, this file is missing: {os.path.join(ROOT, gone[0])}")
+        super().start(wait, see)
 
 
 def engine():
     """Nothing runs until a question needs the AI. Not repacked: it is ready in 3 seconds and Windows can take the memory back at any time."""
     own, logs = os.path.join(USER, "engine"), os.path.join(USER, "logs"); os.makedirs(own, exist_ok=True); os.makedirs(logs, exist_ok=True)
-    return AI(os.path.join(ROOT, SERVER), ["-m", "", "--no-ui", "-np", "1", "-c", "4096", "-t", str(max(2, (os.cpu_count() or 4) - 1)),
+    return AI(os.path.join(ROOT, SERVER), ["-m", os.path.join(ROOT, BRAIN), "--no-ui", "-np", "1", "-c", "4096", "-t", str(max(2, (os.cpu_count() or 4) - 1)),
               "--no-repack", "--fit", "off", "--slot-save-path", own], os.path.join(logs, "engine.log"), eyes=os.path.join(ROOT, EYES))
 
 
@@ -639,9 +675,10 @@ def main():
     if s.waitForConnected(300): s.write(f"show {pic}".encode()); s.waitForBytesWritten(500); return 0       # already running: just open it
     if not webview_ready():
         QMessageBox.warning(None, APP, f"{APP} draws its window with the Microsoft Edge WebView2 part of Windows, and it is missing on this PC. Installing Microsoft Edge brings it back."); return 1
-    if "--quiet" not in sys.argv and HALVES[1] in missing()[1]:
-        QMessageBox.information(None, APP, f"Half of the AI is not here yet. Unpack the second zip file into the same folder as the first one. Then this file is there:\n\n{os.path.join(ROOT, HALVES[1])}\n\nUntil then, {APP} can only answer questions that are in its past exams.")
-    QLocalServer.removeServer(APP); srv = QLocalServer(); srv.listen(APP); app = App(qt)
+    QLocalServer.removeServer(APP); srv = QLocalServer(); srv.listen(APP)         # from here on a second double-click only opens this one
+    if (plan := in_pieces()) and (why := put_together(plan)):
+        QMessageBox.information(None, APP, f"{why}\n\nUntil then, {APP} can only answer questions that are in its past exams.")
+    app = App(qt)
 
     def take(f): f and not (i := QImage(f)).isNull() and app.api.take(i, True)
     def called(): c = srv.nextPendingConnection(); c.waitForReadyRead(300); f = bytes(c.readAll()).decode("utf-8", "ignore")[5:]; app.show(); take(f)

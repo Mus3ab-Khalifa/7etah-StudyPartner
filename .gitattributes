@@ -1,0 +1,2 @@
+# The ready program has to arrive exactly as it is: no changed line ends.
+/7etah/** -text -diff -delta linguist-vendored
